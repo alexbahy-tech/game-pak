@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Pendidikan Agama Katolik - Manusia Makhluk Otonom</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #D4A574;
+    --gold-light: #E8C9A0;
+    --deep-blue: #1a1f3a;
+    --navy: #252b4d;
+    --accent-green: #4CAF50;
+    --accent-red: #E53935;
+    --accent-amber: #FFB300;
+    --text-light: #f0ece4;
+    --text-muted: #a8a4b8;
+    --glass: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--deep-blue);
+    color: var(--text-light);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(212,165,116,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(100,120,200,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(212,165,116,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; }
+
+  /* ===== SCREEN: HOME ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  #home-screen {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    gap: 2rem;
+  }
+
+  .cross-icon {
+    width: 60px; height: 60px;
+    position: relative;
+    margin-bottom: 0.5rem;
+    opacity: 0.7;
+  }
+  .cross-icon::before, .cross-icon::after {
+    content: '';
+    position: absolute;
+    background: var(--gold);
+    border-radius: 3px;
+  }
+  .cross-icon::before {
+    width: 6px; height: 60px;
+    left: 50%; transform: translateX(-50%);
+    top: 0;
+  }
+  .cross-icon::after {
+    width: 36px; height: 6px;
+    top: 14px;
+    left: 50%; transform: translateX(-50%);
+  }
+
+  h1.main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--gold-light);
+    text-shadow: 0 2px 20px rgba(212,165,116,0.3);
+  }
+
+  .subtitle {
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    color: var(--text-muted);
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  .game-modes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    max-width: 900px;
+    width: 100%;
+    padding: 0 1rem;
+    margin-top: 1rem;
+  }
+
+  .mode-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.8rem 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .mode-card:hover, .mode-card:active {
+    transform: translateY(-4px);
+    border-color: var(--gold);
+    background: rgba(212,165,116,0.08);
+    box-shadow: 0 8px 30px rgba(212,165,116,0.15);
+  }
+  .mode-card .mode-emoji { font-size: 2.5rem; margin-bottom: 0.8rem; display: block; }
+  .mode-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--gold-light);
+    margin-bottom: 0.4rem;
+  }
+  .mode-card p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+  .mode-card .badge {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--gold);
+    color: var(--deep-blue);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  /* ===== GAME HEADER ===== */
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    background: rgba(0,0,0,0.2);
+    border-bottom: 1px solid var(--glass-border);
+    flex-shrink: 0;
+  }
+  .btn-back {
+    background: none; border: 1px solid var(--glass-border);
+    color: var(--text-muted); padding: 8px 16px;
+    border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { border-color: var(--gold); color: var(--gold); }
+
+  .score-display {
+    display: flex; align-items: center; gap: 1.5rem;
+  }
+  .score-item { text-align: center; }
+  .score-item .label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .score-item .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700; color: var(--gold-light);
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+  .progress-bar .fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 0.5s ease;
+    border-radius: 2px;
+  }
+
+  /* ===== GAME CONTENT ===== */
+  .game-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+
+  .question-number {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+  }
+
+  .question-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    text-align: center;
+    max-width: 800px;
+    line-height: 1.5;
+    color: var(--text-light);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    max-width: 800px;
+    width: 100%;
+    margin-top: 1rem;
+  }
+
+  .option-btn {
+    background: var(--glass);
+    border: 2px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 1.2rem 1.5rem;
+    color: var(--text-light);
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: left;
+    line-height: 1.5;
+    position: relative;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .option-btn:hover {
+    border-color: var(--gold);
+    background: rgba(212,165,116,0.08);
+    transform: scale(1.02);
+  }
+  .option-btn.correct {
+    border-color: var(--accent-green) !important;
+    background: rgba(76,175,80,0.15) !important;
+    animation: pulse-green 0.5s ease;
+  }
+  .option-btn.wrong {
+    border-color: var(--accent-red) !important;
+    background: rgba(229,57,53,0.15) !important;
+    animation: shake 0.4s ease;
+  }
+  .option-btn.disabled { pointer-events: none; opacity: 0.6; }
+  .option-btn .option-label {
+    display: inline-block;
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    text-align: center;
+    line-height: 28px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-right: 10px;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct .option-label { background: var(--accent-green); color: #fff; }
+  .option-btn.wrong .option-label { background: var(--accent-red); color: #fff; }
+
+  @keyframes pulse-green {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(76,175,80,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(76,175,80,0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .explanation-box {
+    background: rgba(212,165,116,0.08);
+    border: 1px solid rgba(212,165,116,0.2);
+    border-radius: 14px;
+    padding: 1.2rem 1.5rem;
+    max-width: 700px;
+    width: 100%;
+    line-height: 1.6;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    display: none;
+  }
+  .explanation-box.show { display: block; animation: fadeIn 0.4s ease; }
+  .explanation-box strong { color: var(--gold-light); }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .btn-next {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--deep-blue);
+    border: none;
+    padding: 14px 40px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: none;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .btn-next.show { display: inline-block; animation: fadeIn 0.4s ease; }
+  .btn-next:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(212,165,116,0.4); }
+
+  /* ===== TRUE/FALSE specific ===== */
+  .tf-options {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 1rem;
+  }
+  .tf-btn {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 1.2rem; font-weight: 700;
+    cursor: pointer;
+    border: 3px solid var(--glass-border);
+    background: var(--glass);
+    transition: all 0.3s;
+    color: var(--text-light);
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .tf-btn .tf-icon { font-size: 2.5rem; margin-bottom: 0.3rem; }
+  .tf-btn:hover { transform: scale(1.1); }
+  .tf-btn.true-btn:hover { border-color: var(--accent-green); background: rgba(76,175,80,0.1); }
+  .tf-btn.false-btn:hover { border-color: var(--accent-red); background: rgba(229,57,53,0.1); }
+  .tf-btn.correct { border-color: var(--accent-green) !important; background: rgba(76,175,80,0.2) !important; animation: pulse-green 0.5s; }
+  .tf-btn.wrong { border-color: var(--accent-red) !important; background: rgba(229,57,53,0.2) !important; animation: shake 0.4s; }
+  .tf-btn.disabled { pointer-events: none; opacity: 0.5; }
+
+  /* ===== MATCHING GAME ===== */
+  .match-container {
+    display: flex;
+    gap: 2rem;
+    max-width: 900px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .match-column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 280px;
+    flex: 1;
+  }
+  .match-column h4 {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 0.3rem;
+  }
+  .match-item {
+    background: var(--glass);
+    border: 2px solid var(--glass-border);
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .match-item:hover { border-color: var(--gold); background: rgba(212,165,116,0.08); }
+  .match-item.selected { border-color: var(--accent-amber); background: rgba(255,179,0,0.12); box-shadow: 0 0 12px rgba(255,179,0,0.2); }
+  .match-item.matched { border-color: var(--accent-green); background: rgba(76,175,80,0.12); pointer-events: none; opacity: 0.7; }
+  .match-item.wrong-match { animation: shake 0.4s; border-color: var(--accent-red); background: rgba(229,57,53,0.12); }
+
+  /* ===== TIMER ===== */
+  .timer-bar {
+    width: 100%; max-width: 600px;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+  .timer-bar .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-green), var(--accent-amber), var(--accent-red));
+    transition: width 0.1s linear;
+    border-radius: 4px;
+  }
+  .timer-text {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+  }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+  .result-score {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 900;
+    color: var(--gold-light);
+    text-shadow: 0 2px 30px rgba(212,165,116,0.4);
+  }
+  .result-label { font-size: 1.1rem; color: var(--text-muted); }
+  .result-message {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: var(--text-light);
+    max-width: 500px;
+  }
+  .result-stars { font-size: 2.5rem; letter-spacing: 8px; }
+  .result-details {
+    display: flex; gap: 2rem; margin: 1rem 0;
+  }
+  .result-stat {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 1.2rem 2rem;
+    text-align: center;
+  }
+  .result-stat .stat-val { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--gold-light); }
+  .result-stat .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 0.3rem; }
+
+  .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--deep-blue); border: none;
+    padding: 14px 32px; border-radius: 12px;
+    font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .btn-primary:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(212,165,116,0.4); }
+  .btn-secondary {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    color: var(--text-light); padding: 14px 32px;
+    border-radius: 12px; font-size: 1rem; cursor: pointer;
+    transition: all 0.3s;
+    font-family: 'Source Sans 3', sans-serif;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Touch-friendly for IFP */
+  @media (pointer: coarse) {
+    .option-btn, .tf-btn, .match-item, .mode-card {
+      min-height: 56px;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .game-body { padding: 1rem; }
+    .tf-btn { width: 120px; height: 120px; }
+    .match-container { flex-direction: column; gap: 1rem; }
+    .result-details { flex-direction: column; gap: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="screen active">
+    <div class="cross-icon"></div>
+    <h1 class="main-title">Manusia<br>Makhluk Otonom</h1>
+    <p class="subtitle">Game Interaktif Pendidikan Agama Katolik — Kebebasan, Tanggung Jawab, dan Suara Hati</p>
+    <div class="game-modes">
+      <div class="mode-card" onclick="startGame('quiz')">
+        <span class="badge">15 Soal</span>
+        <span class="mode-emoji">🧠</span>
+        <h3>Kuis Pilihan Ganda</h3>
+        <p>Uji pemahamanmu tentang otonomi, suara hati, dan iman Katolik.</p>
+      </div>
+      <div class="mode-card" onclick="startGame('truefalse')">
+        <span class="badge">10 Soal</span>
+        <span class="mode-emoji">⚖️</span>
+        <h3>Benar atau Salah</h3>
+        <p>Tentukan pernyataan yang benar & salah tentang suara hati dan moral.</p>
+      </div>
+      <div class="mode-card" onclick="startGame('matching')">
+        <span class="badge">5 Ronde</span>
+        <span class="mode-emoji">🔗</span>
+        <h3>Cocokkan Pasangan</h3>
+        <p>Hubungkan konsep dengan definisi yang tepat.</p>
+      </div>
+      <div class="mode-card" onclick="startGame('speed')">
+        <span class="badge">⏱ Timer</span>
+        <span class="mode-emoji">⚡</span>
+        <h3>Kuis Kilat</h3>
+        <p>Jawab secepat mungkin! Setiap soal punya batas waktu 15 detik.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game-screen" class="screen">
+    <div class="game-header">
+      <button class="btn-back" onclick="goHome()">← Kembali</button>
+      <div class="score-display">
+        <div class="score-item">
+          <div class="label">Skor</div>
+          <div class="value" id="current-score">0</div>
+        </div>
+        <div class="score-item">
+          <div class="label">Soal</div>
+          <div class="value" id="current-question">1/10</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="game-body" id="game-body">
+      <!-- Dynamic content -->
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen" class="screen">
+    <div class="cross-icon"></div>
+    <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+    <div class="result-score" id="result-score">100</div>
+    <div class="result-label">Poin Total</div>
+    <div class="result-message" id="result-message">Luar biasa!</div>
+    <div class="result-details">
+      <div class="result-stat">
+        <div class="stat-val" id="stat-correct">0</div>
+        <div class="stat-label">Benar</div>
+      </div>
+      <div class="result-stat">
+        <div class="stat-val" id="stat-wrong">0</div>
+        <div class="stat-label">Salah</div>
+      </div>
+      <div class="result-stat">
+        <div class="stat-val" id="stat-percent">0%</div>
+        <div class="stat-label">Akurasi</div>
+      </div>
+    </div>
+    <div class="btn-group">
+      <button class="btn-primary" onclick="retryGame()">🔄 Main Lagi</button>
+      <button class="btn-secondary" onclick="goHome()">🏠 Menu Utama</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ========== DATA SOAL ==========
+
+const quizQuestions = [
+  {
+    q: "Kata 'otonomi' berasal dari bahasa Yunani. Apa arti dari 'autos' dan 'nomos'?",
+    options: ["Diri dan Hukum", "Bebas dan Aturan", "Manusia dan Norma", "Jiwa dan Tatanan"],
+    answer: 0,
+    explanation: "Otonomi berasal dari bahasa Yunani: <strong>'autos'</strong> berarti diri/sendiri dan <strong>'nomos'</strong> berarti hukum/aturan. Jadi otonomi berarti kemampuan mengatur diri sendiri."
+  },
+  {
+    q: "Menurut KBBI, apa yang dimaksud dengan otonomi?",
+    options: ["Kekuasaan mutlak", "Kemandirian dan kebebasan menentukan pilihan", "Hak untuk menolak perintah", "Kemampuan bertahan hidup"],
+    answer: 1,
+    explanation: "Menurut KBBI, otonomi adalah <strong>kemandirian dan kebebasan menentukan pilihan</strong>, yaitu kapasitas untuk membuat keputusan tanpa diganggu gugat."
+  },
+  {
+    q: "Apa yang membuat otonomi manusia menjadi sejati?",
+    options: ["Kekayaan dan kedudukan", "Kemampuan mempertimbangkan nilai dan konsekuensi pilihan", "Mengikuti keinginan diri sendiri sepenuhnya", "Tidak peduli dengan orang lain"],
+    answer: 1,
+    explanation: "Otonomi sejati terbentuk dari kemampuan <strong>mempertimbangkan nilai dan konsekuensi pilihan</strong> dengan menggunakan akal budi dan penilaian moral."
+  },
+  {
+    q: "Apa yang dimaksud dengan suara hati sebagai 'Indeks'?",
+    options: ["Menilai tindakan setelah dilakukan", "Memberikan rasa penyesalan", "Mengarahkan dan membimbing sebelum tindakan moral dilakukan", "Menghakimi orang lain"],
+    answer: 2,
+    explanation: "<strong>Indeks</strong> adalah fungsi suara hati yang mengarahkan dan membimbing kita <em>sebelum</em> tindakan moral dilakukan."
+  },
+  {
+    q: "Apa fungsi suara hati sebagai 'Iudeks'?",
+    options: ["Membimbing sebelum bertindak", "Menilai tindakan saat atau setelah dilakukan", "Memberikan rasa damai", "Mengarahkan ke jalan kebaikan"],
+    answer: 1,
+    explanation: "<strong>Iudeks</strong> adalah fungsi suara hati yang <em>menilai</em> tindakan saat atau setelah dilakukan, apakah sesuai atau tidak dengan norma moral."
+  },
+  {
+    q: "Apa yang terjadi menurut fungsi 'Vindex' jika kita melawan suara hati?",
+    options: ["Mendapat hadiah", "Rasa damai", "Penyesalan dan kegelisahan", "Tidak terjadi apa-apa"],
+    answer: 2,
+    explanation: "<strong>Vindex</strong> memberikan konsekuensi psikologis: rasa <strong>penyesalan dan kegelisahan</strong> jika melawan suara hati, atau rasa damai jika menuruti."
+  },
+  {
+    q: "Menurut Roma 2:14-16, di mana hukum hati nurani tertulis?",
+    options: ["Di loh batu", "Di kitab Taurat", "Di dalam hati manusia", "Di dinding bait suci"],
+    answer: 2,
+    explanation: "Roma 2:14-16 mengajarkan bahwa hukum hati nurani <strong>tertulis di dalam hati manusia</strong>, menjadi panduan moral batin."
+  },
+  {
+    q: "Apa yang diajarkan dalam Gaudium et Spes artikel 16 tentang suara hati?",
+    options: ["Suara hati tidak penting", "Inti terdalam manusia, tempat ia sendiri bersama Allah", "Suara hati hanya perasaan biasa", "Hanya orang suci yang punya suara hati"],
+    answer: 1,
+    explanation: "Gaudium et Spes art. 16 mengajarkan bahwa suara hati adalah <strong>inti terdalam manusia</strong>, tempat ia sendiri bersama Allah."
+  },
+  {
+    q: "Menurut Galatia 5:18, manusia dipimpin oleh siapa dalam membedakan yang baik?",
+    options: ["Para nabi", "Roh Kudus", "Malaikat pelindung", "Hukum Taurat"],
+    answer: 1,
+    explanation: "Galatia 5:18 mengajarkan bahwa kita <strong>dipimpin oleh Roh Kudus</strong>, bukan oleh hukum Taurat, dalam membedakan yang baik dan benar."
+  },
+  {
+    q: "Mengapa suara hati bisa keliru?",
+    options: ["Karena Allah menghendaki", "Karena kurangnya perhatian terhadap batin", "Karena suara hati memang tidak akurat", "Karena pengaruh malaikat"],
+    answer: 1,
+    explanation: "Suara hati bisa tumpul atau hilang seiring waktu akibat <strong>kurangnya perhatian terhadap batin</strong>. Oleh karena itu perlu dibina dan dijaga."
+  },
+  {
+    q: "Apa yang dimaksud dengan 'Maksud Lurus' dalam menjaga kemurnian hati?",
+    options: ["Berjalan dengan postur tegak", "Niat tulus dalam setiap tindakan", "Berkata jujur saja", "Tidak pernah berbohong"],
+    answer: 1,
+    explanation: "<strong>Maksud Lurus</strong> berarti memiliki niat tulus dalam setiap tindakan, sebagai salah satu cara menjaga kemurnian hati."
+  },
+  {
+    q: "Menurut Inter Mirifica art. 9 & 10, apa tugas umat beriman terhadap media?",
+    options: ["Menghindari semua media", "Menyeleksi dan mengevaluasi informasi dengan pertimbangan moral", "Hanya membaca berita dari gereja", "Menyebarkan informasi sebanyak mungkin"],
+    answer: 1,
+    explanation: "Inter Mirifica art. 9 & 10 mengajarkan bahwa umat memiliki tugas untuk <strong>menyeleksi dan mengevaluasi informasi media</strong> dengan pertimbangan moral demi kebaikan bersama."
+  },
+  {
+    q: "Dalam Markus 2:23-38, Yesus mengajarkan tentang sikap kritis dengan cara apa?",
+    options: ["Menolak semua tradisi", "Menafsirkan tradisi secara kritis, menekankan kebutuhan manusia", "Membuat tradisi baru", "Mengikuti tradisi tanpa pertanyaan"],
+    answer: 1,
+    explanation: "Yesus secara kritis <strong>menafsirkan tradisi</strong> dengan menekankan kebutuhan manusia dan roh hukum di atas kepatuhan buta."
+  },
+  {
+    q: "Gaya hidup mana yang perlu diwaspadai karena mengikis nilai luhur?",
+    options: ["Konsumeristik, Hedonistik, Materialistik", "Sederhana, Spiritual, Sosial", "Religius, Tradisional, Komunal", "Kreatif, Inovatif, Produktif"],
+    answer: 0,
+    explanation: "Gaya hidup <strong>Konsumeristik, Hedonistik, dan Materialistik</strong> perlu diwaspadai karena dapat mengikis nilai-nilai luhur dan spiritual."
+  },
+  {
+    q: "Menurut Galatia 5:16-26, apa yang terjadi jika kita berjalan oleh Roh?",
+    options: ["Kita akan menjadi kaya", "Kita tidak akan menuruti keinginan daging", "Kita tidak perlu berdoa lagi", "Kita akan terhindar dari penyakit"],
+    answer: 1,
+    explanation: "Galatia 5:16-26: <strong>Berjalanlah oleh Roh, maka kamu tidak akan menuruti keinginan daging.</strong> Sebab keinginan daging berlawanan dengan keinginan Roh."
+  }
+];
+
+const trueFalseQuestions = [
+  { q: "Otonomi berarti manusia boleh melakukan apa saja tanpa batas.", answer: false, explanation: "Salah. Otonomi sejati melibatkan <strong>kebebasan DAN tanggung jawab</strong>, bukan kebebasan tanpa batas." },
+  { q: "Kata 'otonomi' berasal dari bahasa Yunani 'autos' (diri) dan 'nomos' (hukum).", answer: true, explanation: "Benar. Etimologi otonomi memang dari bahasa Yunani: <strong>autos</strong> = diri, <strong>nomos</strong> = hukum." },
+  { q: "Suara hati selalu sempurna dan tidak pernah keliru.", answer: false, explanation: "Salah. Suara hati <strong>tidak selalu sempurna</strong> dan bisa tumpul atau hilang akibat kurangnya perhatian terhadap batin." },
+  { q: "Menurut KGK 1779, suara hati adalah suara Allah dalam diri manusia.", answer: true, explanation: "Benar. <strong>KGK 1779</strong> mengajarkan bahwa suara hati adalah suara Allah yang berbicara dalam diri manusia." },
+  { q: "Fungsi suara hati sebagai 'Vindex' adalah membimbing sebelum bertindak.", answer: false, explanation: "Salah. <strong>Vindex</strong> memberikan konsekuensi psikologis (damai atau penyesalan) <em>setelah</em> tindakan. Yang membimbing sebelum bertindak adalah <strong>Indeks</strong>." },
+  { q: "Media massa hanya memiliki dampak positif bagi masyarakat.", answer: false, explanation: "Salah. Media massa juga memiliki <strong>dampak negatif</strong> seperti penyebaran misinformasi, memicu konflik, dan mempengaruhi perilaku menyimpang." },
+  { q: "Galatia 5:18 mengajarkan bahwa manusia dipimpin oleh Roh Kudus.", answer: true, explanation: "Benar. <strong>Galatia 5:18</strong> mengajarkan bahwa kita dipimpin oleh Roh Kudus, bukan oleh hukum Taurat." },
+  { q: "Gaudium et Spes art. 16 menyebut suara hati sebagai inti terdalam manusia.", answer: true, explanation: "Benar. <strong>Gaudium et Spes art. 16</strong> menyatakan suara hati adalah inti terdalam manusia, tempat ia sendiri bersama Allah." },
+  { q: "Konsumerisme, hedonisme, dan materialisme adalah gaya hidup yang sejalan dengan nilai-nilai Kristiani.", answer: false, explanation: "Salah. Ketiga gaya hidup ini <strong>bertentangan</strong> dengan nilai-nilai Kristiani karena mengutamakan kesenangan duniawi di atas nilai spiritual." },
+  { q: "Kejujuran adalah fondasi karakter dan cermin integritas yang sesungguhnya.", answer: true, explanation: "Benar. Kejujuran memang merupakan <strong>fondasi karakter</strong> dan cermin integritas, membentuk kepercayaan dan kedamaian batin." }
+];
+
+const matchingRounds = [
+  {
+    title: "Fungsi Suara Hati",
+    pairs: [
+      { left: "Indeks", right: "Membimbing sebelum bertindak" },
+      { left: "Iudeks", right: "Menilai tindakan saat/setelah dilakukan" },
+      { left: "Vindex", right: "Konsekuensi psikologis (damai/sesal)" },
+      { left: "Pengingat", right: "Mengingatkan prinsip moral" }
+    ]
+  },
+  {
+    title: "Ayat Kitab Suci",
+    pairs: [
+      { left: "Roma 2:14-16", right: "Hukum tertulis di dalam hati" },
+      { left: "Roma 7:13-26", right: "Pergulatan kehendak baik dan jahat" },
+      { left: "Galatia 5:18", right: "Dipimpin Roh Kudus" },
+      { left: "Galatia 5:16-26", right: "Berjalan oleh Roh" }
+    ]
+  },
+  {
+    title: "Ajaran Gereja",
+    pairs: [
+      { left: "GS art. 16", right: "Inti terdalam manusia bersama Allah" },
+      { left: "KGK 1778", right: "Hati nurani = putusan akal budi" },
+      { left: "KGK 1779", right: "Suara hati = suara Allah" },
+      { left: "Inter Mirifica 9-10", right: "Tugas mengevaluasi media" }
+    ]
+  },
+  {
+    title: "Istilah Otonomi",
+    pairs: [
+      { left: "Autos", right: "Diri/sendiri" },
+      { left: "Nomos", right: "Hukum/aturan" },
+      { left: "Otonomi", right: "Kemandirian menentukan pilihan" },
+      { left: "Akal Budi", right: "Memahami & membuat keputusan moral" }
+    ]
+  },
+  {
+    title: "Gaya Hidup & Dampak",
+    pairs: [
+      { left: "Konsumeristik", right: "Konsumsi berlebihan" },
+      { left: "Hedonistik", right: "Mengejar kesenangan" },
+      { left: "Materialistik", right: "Mengutamakan harta benda" },
+      { left: "Sikap Kritis", right: "Menganalisis dengan nilai etika" }
+    ]
+  }
+];
+
+const speedQuestions = [
+  { q: "Autos artinya?", options: ["Diri", "Hukum", "Bebas", "Iman"], answer: 0 },
+  { q: "Nomos artinya?", options: ["Jiwa", "Hukum", "Roh", "Diri"], answer: 1 },
+  { q: "Fungsi suara hati yang membimbing SEBELUM bertindak?", options: ["Vindex", "Iudeks", "Indeks", "Sindeks"], answer: 2 },
+  { q: "Galatia 5:18 — dipimpin oleh?", options: ["Nabi", "Taurat", "Roh Kudus", "Malaikat"], answer: 2 },
+  { q: "KGK 1779: suara hati = suara...?", options: ["Nabi", "Allah", "Alam", "Gereja"], answer: 1 },
+  { q: "GS art. 16: suara hati = inti terdalam manusia bersama...?", options: ["Gereja", "Alam", "Allah", "Sesama"], answer: 2 },
+  { q: "Gaya hidup yang mengikis nilai luhur BUKAN termasuk:", options: ["Konsumeristik", "Hedonistik", "Spiritual", "Materialistik"], answer: 2 },
+  { q: "Vindex memberikan konsekuensi berupa:", options: ["Uang", "Kesehatan", "Damai atau penyesalan", "Kekuatan"], answer: 2 },
+  { q: "Roma 2:14-16: hukum tertulis di...?", options: ["Batu", "Hati", "Langit", "Buku"], answer: 1 },
+  { q: "Maksud Lurus berarti:", options: ["Berjalan lurus", "Niat tulus", "Berpikir logis", "Tidak menoleh"], answer: 1 },
+  { q: "Inter Mirifica art. 9-10 tentang tugas umat terhadap:", options: ["Liturgi", "Media", "Doa", "Puasa"], answer: 1 },
+  { q: "Buah dari menuruti suara hati:", options: ["Kekayaan", "Kedamaian batin", "Popularitas", "Kekuasaan"], answer: 1 },
+];
+
+// ========== GAME ENGINE ==========
+
+let currentMode = '';
+let currentIndex = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let totalQuestions = 0;
+let timerInterval = null;
+let timeLeft = 0;
+let lastMode = '';
+
+// Matching state
+let matchSelected = null;
+let matchedPairs = 0;
+let matchRoundIndex = 0;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  showScreen('home-screen');
+}
+
+function startGame(mode) {
+  currentMode = mode;
+  lastMode = mode;
+  currentIndex = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  matchRoundIndex = 0;
+  clearInterval(timerInterval);
+
+  if (mode === 'quiz') totalQuestions = quizQuestions.length;
+  else if (mode === 'truefalse') totalQuestions = trueFalseQuestions.length;
+  else if (mode === 'matching') totalQuestions = matchingRounds.length;
+  else if (mode === 'speed') totalQuestions = speedQuestions.length;
+
+  showScreen('game-screen');
+  updateHeader();
+  renderQuestion();
+}
+
+function retryGame() {
+  startGame(lastMode);
+}
+
+function updateHeader() {
+  document.getElementById('current-score').textContent = score;
+  let qNum = currentMode === 'matching' ? matchRoundIndex + 1 : currentIndex + 1;
+  document.getElementById('current-question').textContent = `${qNum}/${totalQuestions}`;
+  let pct = ((currentMode === 'matching' ? matchRoundIndex : currentIndex) / totalQuestions) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function renderQuestion() {
+  updateHeader();
+  const body = document.getElementById('game-body');
+
+  if (currentMode === 'quiz') renderQuiz(body);
+  else if (currentMode === 'truefalse') renderTrueFalse(body);
+  else if (currentMode === 'matching') renderMatching(body);
+  else if (currentMode === 'speed') renderSpeed(body);
+}
+
+// ===== PILIHAN GANDA =====
+function renderQuiz(body) {
+  if (currentIndex >= quizQuestions.length) return showResult();
+  const q = quizQuestions[currentIndex];
+  const labels = ['A', 'B', 'C', 'D'];
+  body.innerHTML = `
+    <div class="question-number">Soal ${currentIndex + 1} dari ${quizQuestions.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options-grid">
+      ${q.options.map((opt, i) => `
+        <button class="option-btn" onclick="answerQuiz(${i})" id="opt-${i}">
+          <span class="option-label">${labels[i]}</span>${opt}
+        </button>
+      `).join('')}
+    </div>
+    <div class="explanation-box" id="explanation">${q.explanation}</div>
+    <button class="btn-next" id="btn-next" onclick="nextQuiz()">Soal Berikutnya →</button>
+  `;
+}
+
+function answerQuiz(idx) {
+  const q = quizQuestions[currentIndex];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.answer) btn.classList.add('correct');
+    if (i === idx && idx !== q.answer) btn.classList.add('wrong');
+  });
+  if (idx === q.answer) { score += 10; correctCount++; }
+  else { wrongCount++; }
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('btn-next').classList.add('show');
+  updateHeader();
+}
+
+function nextQuiz() {
+  currentIndex++;
+  renderQuestion();
+}
+
+// ===== BENAR SALAH =====
+function renderTrueFalse(body) {
+  if (currentIndex >= trueFalseQuestions.length) return showResult();
+  const q = trueFalseQuestions[currentIndex];
+  body.innerHTML = `
+    <div class="question-number">Soal ${currentIndex + 1} dari ${trueFalseQuestions.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="tf-options">
+      <button class="tf-btn true-btn" onclick="answerTF(true)" id="tf-true">
+        <span class="tf-icon">✓</span>Benar
+      </button>
+      <button class="tf-btn false-btn" onclick="answerTF(false)" id="tf-false">
+        <span class="tf-icon">✗</span>Salah
+      </button>
+    </div>
+    <div class="explanation-box" id="explanation">${q.explanation}</div>
+    <button class="btn-next" id="btn-next" onclick="nextTF()">Soal Berikutnya →</button>
+  `;
+}
+
+function answerTF(ans) {
+  const q = trueFalseQuestions[currentIndex];
+  document.querySelectorAll('.tf-btn').forEach(b => b.classList.add('disabled'));
+  if (ans === q.answer) {
+    score += 10; correctCount++;
+    document.getElementById(ans ? 'tf-true' : 'tf-false').classList.add('correct');
+  } else {
+    wrongCount++;
+    document.getElementById(ans ? 'tf-true' : 'tf-false').classList.add('wrong');
+    document.getElementById(!ans ? 'tf-true' : 'tf-false').classList.add('correct');
+  }
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('btn-next').classList.add('show');
+  updateHeader();
+}
+
+function nextTF() {
+  currentIndex++;
+  renderQuestion();
+}
+
+// ===== MATCHING =====
+function renderMatching(body) {
+  if (matchRoundIndex >= matchingRounds.length) return showResult();
+  const round = matchingRounds[matchRoundIndex];
+  matchedPairs = 0;
+  matchSelected = null;
+
+  // Shuffle right column
+  let rightItems = round.pairs.map((p, i) => ({ text: p.right, idx: i }));
+  rightItems.sort(() => Math.random() - 0.5);
+
+  body.innerHTML = `
+    <div class="question-number">Ronde ${matchRoundIndex + 1}: ${round.title}</div>
+    <div class="question-text" style="font-size:1.1rem;">Cocokkan istilah di kiri dengan penjelasan di kanan</div>
+    <div class="match-container">
+      <div class="match-column">
+        <h4>Istilah</h4>
+        ${round.pairs.map((p, i) => `
+          <div class="match-item" data-side="left" data-idx="${i}" onclick="selectMatch(this,'left',${i})">${p.left}</div>
+        `).join('')}
+      </div>
+      <div class="match-column">
+        <h4>Penjelasan</h4>
+        ${rightItems.map(r => `
+          <div class="match-item" data-side="right" data-idx="${r.idx}" onclick="selectMatch(this,'right',${r.idx})">${r.text}</div>
+        `).join('')}
+      </div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextMatch()">Ronde Berikutnya →</button>
+  `;
+}
+
+function selectMatch(el, side, idx) {
+  if (el.classList.contains('matched')) return;
+
+  if (!matchSelected) {
+    matchSelected = { el, side, idx };
+    el.classList.add('selected');
+  } else {
+    if (matchSelected.side === side) {
+      matchSelected.el.classList.remove('selected');
+      matchSelected = { el, side, idx };
+      el.classList.add('selected');
+    } else {
+      // Check match
+      if (matchSelected.idx === idx) {
+        // Correct!
+        matchSelected.el.classList.remove('selected');
+        matchSelected.el.classList.add('matched');
+        el.classList.add('matched');
+        matchedPairs++;
+        score += 5;
+        correctCount++;
+        updateHeader();
+        if (matchedPairs === matchingRounds[matchRoundIndex].pairs.length) {
+          document.getElementById('btn-next').classList.add('show');
+        }
+      } else {
+        wrongCount++;
+        matchSelected.el.classList.remove('selected');
+        el.classList.add('wrong-match');
+        matchSelected.el.classList.add('wrong-match');
+        setTimeout(() => {
+          el.classList.remove('wrong-match');
+          document.querySelectorAll('.wrong-match').forEach(e => e.classList.remove('wrong-match'));
+        }, 600);
+      }
+      matchSelected = null;
+    }
+  }
+}
+
+function nextMatch() {
+  matchRoundIndex++;
+  currentIndex = matchRoundIndex;
+  renderQuestion();
+}
+
+// ===== KUIS KILAT (SPEED) =====
+function renderSpeed(body) {
+  if (currentIndex >= speedQuestions.length) return showResult();
+  const q = speedQuestions[currentIndex];
+  timeLeft = 15;
+  const labels = ['A', 'B', 'C', 'D'];
+
+  body.innerHTML = `
+    <div class="timer-bar"><div class="timer-fill" id="timer-fill" style="width:100%"></div></div>
+    <div class="timer-text" id="timer-text">⏱ 15 detik</div>
+    <div class="question-number">Soal ${currentIndex + 1} dari ${speedQuestions.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options-grid">
+      ${q.options.map((opt, i) => `
+        <button class="option-btn" onclick="answerSpeed(${i})" id="sopt-${i}">
+          <span class="option-label">${labels[i]}</span>${opt}
+        </button>
+      `).join('')}
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextSpeed()">Soal Berikutnya →</button>
+  `;
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    timeLeft -= 0.1;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      clearInterval(timerInterval);
+      timeUp();
+    }
+    document.getElementById('timer-fill').style.width = (timeLeft / 15 * 100) + '%';
+    document.getElementById('timer-text').textContent = `⏱ ${Math.ceil(timeLeft)} detik`;
+  }, 100);
+}
+
+function answerSpeed(idx) {
+  clearInterval(timerInterval);
+  const q = speedQuestions[currentIndex];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.answer) btn.classList.add('correct');
+    if (i === idx && idx !== q.answer) btn.classList.add('wrong');
+  });
+  if (idx === q.answer) {
+    let bonus = Math.round(timeLeft);
+    score += 10 + bonus;
+    correctCount++;
+  } else {
+    wrongCount++;
+  }
+  document.getElementById('btn-next').classList.add('show');
+  updateHeader();
+}
+
+function timeUp() {
+  const q = speedQuestions[currentIndex];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.add('disabled');
+    if (i === q.answer) btn.classList.add('correct');
+  });
+  wrongCount++;
+  document.getElementById('btn-next').classList.add('show');
+  updateHeader();
+}
+
+function nextSpeed() {
+  currentIndex++;
+  renderQuestion();
+}
+
+// ===== RESULT =====
+function showResult() {
+  clearInterval(timerInterval);
+  let total = correctCount + wrongCount;
+  let pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  
+  let stars, msg;
+  if (pct >= 90) { stars = '⭐⭐⭐'; msg = 'Luar Biasa! Kamu benar-benar memahami materi ini!'; }
+  else if (pct >= 70) { stars = '⭐⭐'; msg = 'Hebat! Pemahaman yang baik, terus belajar!'; }
+  else if (pct >= 50) { stars = '⭐'; msg = 'Cukup baik! Masih ada ruang untuk berkembang.'; }
+  else { stars = ''; msg = 'Jangan menyerah! Ayo pelajari materinya dan coba lagi!'; }
+
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-score').textContent = score;
+  document.getElementById('result-message').textContent = msg;
+  document.getElementById('stat-correct').textContent = correctCount;
+  document.getElementById('stat-wrong').textContent = wrongCount;
+  document.getElementById('stat-percent').textContent = pct + '%';
+
+  document.getElementById('progress-fill').style.width = '100%';
+  showScreen('result-screen');
+}
+</script>
+</body>
+</html>
